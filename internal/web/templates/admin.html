@@ -1,0 +1,39 @@
+{{define "content"}}
+<h1>証明書の管理</h1>
+{{with .RootCRLWarn}}<div class="alert">{{.}}</div>{{end}}
+{{if lt .InterDaysLeft 180}}<div class="alert">中間CAの有効期限まで残り {{.InterDaysLeft}} 日です。オフラインで rootca intermediate を実行して更新してください。</div>{{end}}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <div class="small">有効 <b>{{.Active}}</b> 件 / 失効 <b>{{.Revoked}}</b> 件<br>
+      <span class="mut">中間CA: {{.Inter.Subject.CommonName}}(〜{{date .Inter.NotAfter}})</span></div>
+    <a class="btn" href="/admin/issue">＋ 証明書を発行</a>
+  </div>
+  <p class="small mut" style="margin-bottom:0">ACME: <code>{{.ACMEDirectory}}</code>(対象 {{.ACMEDomains}})</p>
+</div>
+<div class="card">
+<h2>発行済み証明書</h2>
+{{range .Certs}}
+<div class="cert">
+  <div class="row" style="justify-content:space-between">
+    <div><b>{{if .CommonName}}{{.CommonName}}{{else}}(CNなし){{end}}</b> <span class="tag {{.StatusCl}}">{{.Status}}</span> <span class="tag muted">{{.Source}}</span></div>
+    <a class="small" href="/admin/cert/{{.Serial}}.pem">PEM(fullchain)</a>
+  </div>
+  <div class="small">{{.Names}}</div>
+  <div class="small mut">{{date .NotBefore}} 〜 {{date .NotAfter}} ・ シリアル <code>{{.Serial}}</code>{{if .Revoked}} ・ 失効 {{datetime .RevokedAt}}{{end}}</div>
+  {{if not .Revoked}}
+  <details class="small"><summary class="bad">失効させる</summary>
+    <form method="post" action="/admin/revoke" class="row" onsubmit="return confirm('この証明書を失効させますか?元に戻せません。')">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="serial" value="{{.Serial}}">
+      <select name="reason" style="width:auto">
+        <option value="0">理由: 未指定</option><option value="1">鍵の漏えい</option><option value="4">新しい証明書に置き換え</option><option value="5">使用終了</option>
+      </select>
+      <button class="btn danger" type="submit">失効</button>
+    </form>
+  </details>
+  {{end}}
+</div>
+{{else}}
+<p class="mut">まだ証明書はありません。</p>
+{{end}}
+</div>
+{{end}}

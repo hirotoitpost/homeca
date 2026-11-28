@@ -1,0 +1,50 @@
+{{define "content"}}
+<h1>ルート証明書のインストール</h1>
+<div class="card">
+  <p>この端末に <b>{{.Root.Subject.CommonName}}</b> をインストールすると、自宅ネットワーク内のサーバーに HTTPS で警告なく接続できるようになります。</p>
+  <div class="kv small">
+    <span class="mut">有効期限</span><span>{{date .Root.NotAfter}}</span>
+    <span class="mut">SHA-256</span><code>{{.Fingerprint}}</code>
+  </div>
+  <p class="small mut">インストール前に、端末に表示されるフィンガープリントが上の値と一致することを確認してください。</p>
+  <div class="row">
+    <a class="btn" href="/root.mobileconfig">iPhone / iPad / Mac</a>
+    <a class="btn" href="/root.crt">Android / Windows (.crt)</a>
+    <a class="btn sec" href="/root.pem">PEM 形式</a>
+  </div>
+</div>
+
+<div class="card">
+<h2>端末ごとの手順</h2>
+<details><summary>iPhone / iPad</summary><ol>
+  <li>Safari で「iPhone / iPad / Mac」をタップし、プロファイルのダウンロードを許可</li>
+  <li>設定 → 一般 → VPNとデバイス管理 → ダウンロード済みプロファイル → インストール</li>
+  <li><b>設定 → 一般 → 情報 → 証明書信頼設定</b> で「{{.Root.Subject.CommonName}}」をオンにする(これを忘れると信頼されません)</li>
+</ol></details>
+<details><summary>Mac</summary><ol>
+  <li>プロファイルをダウンロード → システム設定 → 一般 → デバイス管理(またはプライバシーとセキュリティ → プロファイル)でインストール</li>
+  <li>キーチェーンアクセスで証明書を開き、「信頼」を「常に信頼」にする(必要な場合)</li>
+</ol></details>
+<details><summary>Android</summary><ol>
+  <li>「Android / Windows (.crt)」をタップしてダウンロード</li>
+  <li>設定 → セキュリティとプライバシー → その他のセキュリティ設定 → 暗号化と認証情報 → 証明書のインストール → <b>CA 証明書</b>(機種により名称が異なります)</li>
+  <li>ダウンロードした <code>home-root-ca.crt</code> を選択</li>
+</ol><p class="small mut">Android 7 以降、ユーザー追加の CA はブラウザ(Chrome 等)では信頼されますが、多くのアプリでは信頼されません。</p></details>
+<details><summary>Windows</summary><ol>
+  <li>「Android / Windows (.crt)」をダウンロードしてダブルクリック → 証明書のインストール</li>
+  <li>保存場所「ローカル コンピューター」→「証明書をすべて次のストアに配置する」→ <b>信頼されたルート証明機関</b></li>
+</ol><p class="small">PowerShell(管理者)の場合:</p>
+<pre>Invoke-WebRequest {{.HTTPBase}}/root.crt -OutFile $env:TEMP\home-root-ca.crt
+Import-Certificate -FilePath $env:TEMP\home-root-ca.crt -CertStoreLocation Cert:\LocalMachine\Root</pre></details>
+<details><summary>Linux (Debian / Ubuntu)</summary>
+<pre>sudo curl -fsSL {{.HTTPBase}}/root.pem -o /usr/local/share/ca-certificates/home-root-ca.crt
+sudo update-ca-certificates</pre></details>
+<details><summary>Firefox</summary><p>Windows / Mac ではOSの証明書ストアを既定で参照します。参照しない場合は 設定 → プライバシーとセキュリティ → 証明書を表示 → 認証局証明書 → インポート で追加してください。</p></details>
+</div>
+
+<div class="card">
+<h2>サーバー向け(ACME)</h2>
+<p class="small">ACME ディレクトリ: <code>{{.ACMEDirectory}}</code><br>対象ドメイン: <code>{{.ACMEDomains}}</code></p>
+<p class="small mut">Caddy・Traefik・certbot・acme.sh などから自動発行・自動更新できます。ACME クライアント側でもこのルート証明書を信頼させてください。</p>
+</div>
+{{end}}

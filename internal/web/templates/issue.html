@@ -1,0 +1,28 @@
+{{define "content"}}
+<h1>証明書の発行</h1>
+{{with .Error}}<div class="alert err">{{.}}</div>{{end}}
+<form method="post" action="/admin/issue" class="card">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label for="sans">ホスト名 / IP アドレス(SAN)</label>
+  <textarea id="sans" name="sans" class="mono" placeholder="nas.home.arpa&#10;*.apps.home.arpa&#10;192.168.1.20">{{.SANs}}</textarea>
+  <div class="small mut">1行に1つ。CSR を貼り付ける場合は空欄なら CSR の内容を使います。</div>
+  <label for="cn">コモンネーム(省略可)</label>
+  <input type="text" id="cn" name="cn" value="{{.CN}}" placeholder="省略時は先頭の名前">
+  <label for="days">有効日数</label>
+  <input type="number" id="days" name="days" min="1" max="{{.Max}}" value="{{.Days}}">
+  <div class="small mut">最大 {{.Max}} 日(Apple 端末の制限)。397 日以下を推奨。</div>
+  <label for="keytype">鍵の種類(サーバー側で生成)</label>
+  <select id="keytype" name="keytype">
+    <option value="ec256" {{if eq .KeyType "ec256"}}selected{{end}}>ECDSA P-256(推奨)</option>
+    <option value="ec384" {{if eq .KeyType "ec384"}}selected{{end}}>ECDSA P-384</option>
+    <option value="rsa2048" {{if eq .KeyType "rsa2048"}}selected{{end}}>RSA 2048(古い機器向け)</option>
+    <option value="rsa3072" {{if eq .KeyType "rsa3072"}}selected{{end}}>RSA 3072</option>
+  </select>
+  <label><input type="checkbox" name="clientauth" {{if .ClientAuth}}checked{{end}}> クライアント認証(mTLS)にも使う</label>
+  <details {{if .CSR}}open{{end}}><summary>CSR を使う(秘密鍵を自分で管理する場合)</summary>
+    <textarea name="csr" class="mono" style="min-height:140px" placeholder="-----BEGIN CERTIFICATE REQUEST-----">{{.CSR}}</textarea>
+    <div class="small mut">CSR を貼り付けると鍵は生成せず、CSR の公開鍵で発行します。</div>
+  </details>
+  <p><button class="btn" type="submit">発行する</button> <a href="/admin" style="margin-left:10px">キャンセル</a></p>
+</form>
+{{end}}

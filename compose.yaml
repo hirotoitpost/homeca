@@ -1,0 +1,31 @@
+services:
+  # 常時稼働する CA サーバー(中間CAで署名・ACME・管理UI・配布ページ)
+  caserver:
+    build: .
+    image: homeca:latest
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+      - "${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./data:/data
+    # http-01 で LAN のホスト名が引けない場合は、ルーター等の DNS を指定するか
+    # extra_hosts で直接書いてください。
+    # dns:
+    #   - 192.168.1.1
+    # extra_hosts:
+    #   - "nas.home.arpa:192.168.1.20"
+
+  # オフラインのルートCA操作用(普段は起動しない / ネットワークなし)
+  rootca:
+    image: homeca:latest
+    build: .
+    profiles: ["offline"]
+    entrypoint: ["rootca"]
+    network_mode: none
+    stdin_open: true
+    tty: true
+    volumes:
+      - ${ROOT_CA_DIR:-./root-ca}:/root-ca
+      - ./data:/data

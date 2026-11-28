@@ -1,0 +1,29 @@
+{{define "content"}}
+<h1>証明書を発行しました</h1>
+{{if .HasKey}}<div class="alert">{{.NoteNoKey}}</div>{{end}}
+<div class="card">
+  <div class="kv small">
+    <span class="mut">名前</span><span>{{.Names}}</span>
+    <span class="mut">有効期限</span><span>{{date .NotAfter}}</span>
+    <span class="mut">シリアル</span><code>{{.Serial}}</code>
+  </div>
+  <p class="row">
+    <button class="btn" data-dl="chain" data-name="{{.FileBase}}-fullchain.pem">fullchain.pem</button>
+    {{if .HasKey}}<button class="btn" data-dl="key" data-name="{{.FileBase}}-key.pem">秘密鍵 key.pem</button>{{end}}
+    <button class="btn sec" data-dl="cert" data-name="{{.FileBase}}-cert.pem">cert.pem のみ</button>
+    <button class="btn sec" data-dl="root" data-name="home-root-ca.pem">ルートCA</button>
+  </p>
+  <p class="small mut">Web サーバーには通常 fullchain.pem(証明書+中間CA)と key.pem を設定します。</p>
+</div>
+<details class="card"><summary>fullchain.pem</summary><pre id="chain">{{.ChainPEM}}</pre></details>
+{{if .HasKey}}<details class="card"><summary>key.pem</summary><pre id="key">{{.KeyPEM}}</pre></details>{{end}}
+<pre id="cert" hidden>{{.CertPEM}}</pre><pre id="root" hidden>{{.RootPEM}}</pre>
+<p><a href="/admin">← 一覧へ戻る</a></p>
+<script>
+document.querySelectorAll('[data-dl]').forEach(function(b){b.addEventListener('click',function(){
+  var t=document.getElementById(b.dataset.dl).textContent;
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/x-pem-file'}));
+  a.download=b.dataset.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+});});
+</script>
+{{end}}

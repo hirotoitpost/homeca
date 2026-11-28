@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} — {{.RootCN}}</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1d2330;--mut:#667085;--card:#fff;--line:#e3e6eb;--acc:#2f5bea;--ok:#13795b;--warn:#b54708;--bad:#c0262d}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--fg:#e7eaf0;--mut:#98a2b3;--card:#1a1f27;--line:#2a313c;--acc:#7c9cff;--ok:#4fd1a5;--warn:#f5a524;--bad:#ff6b6b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}header .in{max-width:880px;margin:auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header b{font-size:16px}header nav{margin-left:auto;display:flex;gap:14px}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:880px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0 16px}h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.mut{color:var(--mut)}.small{font-size:13px}code,pre,textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+code{background:var(--bg);padding:1px 5px;border-radius:4px;word-break:break-all}pre{background:var(--bg);padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{text-decoration:none;opacity:.9}.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn.danger{background:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:14px}
+textarea{min-height:90px}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.muted{color:var(--mut)}
+.alert{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:6px;margin-bottom:14px}.alert.err{border-color:var(--bad)}
+details summary{cursor:pointer;font-weight:600}details{margin:8px 0}ol{padding-left:20px;margin:6px 0}
+.cert{border-top:1px solid var(--line);padding:12px 0}.cert:first-of-type{border-top:0}.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px}
+</style>
+</head>
+<body>
+<header><div class="in"><b>🔐 {{.RootCN}}</b><nav><a href="/">配布ページ</a><a href="/admin">管理</a></nav></div></header>
+<main>
+{{template "content" .}}
+</main>
+</body>
+</html>
