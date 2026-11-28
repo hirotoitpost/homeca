@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `compose.network.yaml` (optional) — joins `caserver` to another compose project's Docker network
+  with an alias, for Docker Desktop where containers cannot reach the host's LAN IP
+- `docs/HANDOFF_from_lan-dns_jp.md` — handoff notes from the lan-dns (home DNS + Caddy) project,
+  with the decisions and test results on the homeca side
+
 ### Planned
 
 - ACME `tls-alpn-01` challenge
