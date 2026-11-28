@@ -79,6 +79,9 @@ the root certificate. For `http-01`, the CA container must be able to resolve th
 `SHARED_NETWORK` (the other project's network) and `SHARED_NETWORK_ALIAS` (a name from
 `CA_HOSTNAMES`, e.g. `ca.lan`) in `.env`. Give the client's container a network alias for each
 `http-01` name (e.g. `novelai.lan`) and leave `ACME_DNS_SERVER` empty so Docker's DNS answers.
+The other project owns the network: start it first and stop HomeCA first. Running
+`docker compose down` there while `caserver` is attached tries to remove the network and cuts
+`caserver` off; use `docker compose stop` to stop only the other project.
 
 ```caddyfile
 {

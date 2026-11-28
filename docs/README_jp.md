@@ -81,6 +81,8 @@ Windows ファイアウォールで 8080 / 8443 の受信が許可されてい�
 
 **Docker Desktop の場合:** コンテナからホスト自身の LAN IP には、どのポートにも届きません。ACME クライアント(Caddy のコンテナなど)が同じ PC にあるときは、[`compose.network.yaml`](../compose.network.yaml) で同じ Docker ネットワークにつなぎます。`.env` に `COMPOSE_FILE=compose.yaml;compose.network.yaml`、`SHARED_NETWORK`(相手のネットワーク名)、`SHARED_NETWORK_ALIAS`(`CA_HOSTNAMES` に入れた名前、例 `ca.lan`)を書きます。相手のコンテナには `http-01` で使う名前(例 `novelai.lan`)をネットワーク別名として付け、Docker の DNS が答えるように `ACME_DNS_SERVER` は空にしておきます。
 
+ネットワークを持っているのは相手のプロジェクトなので、**起動は相手が先、停止は HomeCA が先**です。caserver がつながったまま相手側で `docker compose down` をすると、ネットワークを消そうとして caserver の接続が切れます。相手だけを止めるときは `docker compose stop` を使ってください。
+
 **Caddy**
 
 ```caddyfile
