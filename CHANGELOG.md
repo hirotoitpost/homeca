@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/HANDOFF_from_lan-dns_jp.md` — handoff notes from the lan-dns (home DNS + Caddy) project,
   with the decisions and test results on the homeca side
 
+### Changed
+
+- Docs: start / stop order when sharing a Docker network (start the other project first, stop
+  HomeCA first, `docker compose stop` instead of `down` on the other side)
+- `docs/HANDOFF_from_lan-dns_jp.md`: real LAN addresses replaced with example values; the Windows
+  revocation check issue is marked as resolved
+
 ### Planned
 
 - ACME `tls-alpn-01` challenge

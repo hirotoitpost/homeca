@@ -11,6 +11,9 @@
 #
 # http-01 の検証先(例 novelai.lan)は、相手側のコンテナにネットワーク別名を付けて解決させる。
 # このとき ACME_DNS_SERVER は空にする(Docker の内蔵 DNS で別名を引くため)。
+#
+# ネットワークは相手のプロジェクトのもの。起動は相手が先、停止は homeca が先。
+# caserver がつながったまま相手側で `docker compose down` をすると接続が切れる(相手だけ止めるなら stop)。
 services:
   caserver:
     networks:
