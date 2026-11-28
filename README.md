@@ -73,6 +73,13 @@ ACME clients verify the CA server's HTTPS certificate, so the machine running th
 the root certificate. For `http-01`, the CA container must be able to resolve the host name; use
 `extra_hosts` or `dns` in `compose.yaml` if you have no home DNS.
 
+**Docker Desktop:** containers cannot reach the host's own LAN IP on any port. If the ACME client
+(e.g. a Caddy container) runs on the same PC, put both on one Docker network with
+[`compose.network.yaml`](compose.network.yaml): set `COMPOSE_FILE=compose.yaml;compose.network.yaml`,
+`SHARED_NETWORK` (the other project's network) and `SHARED_NETWORK_ALIAS` (a name from
+`CA_HOSTNAMES`, e.g. `ca.lan`) in `.env`. Give the client's container a network alias for each
+`http-01` name (e.g. `novelai.lan`) and leave `ACME_DNS_SERVER` empty so Docker's DNS answers.
+
 ```caddyfile
 {
 	acme_ca https://192.168.1.10:8443/acme/directory
@@ -114,6 +121,7 @@ passphrase cannot be recovered.
 | `ACME_CERT_DAYS` | `90` | ACME certificate lifetime (max 825) |
 | `ACME_ALLOWED_CIDRS` | private ranges | Source addresses allowed to use ACME; `*` for any |
 | `ACME_DNS_SERVER` | (container default) | DNS used for validation, e.g. `192.168.1.1:53` |
+| `SHARED_NETWORK` / `SHARED_NETWORK_ALIAS` | (none) | With `compose.network.yaml`: Docker network to join and the alias there |
 
 ## Limitations
 

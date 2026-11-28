@@ -1,0 +1,25 @@
+# 任意: caserver を別の compose プロジェクト(リバースプロキシなど)の Docker ネットワークにもつなぐ。
+#
+# Docker Desktop では、コンテナからホストの LAN IP(例 192.168.1.10)へはどのポートにも届かない。
+# そのため、ACME クライアント(Caddy など)→ CA と、CA → http-01 の検証先を、
+# コンテナどうしで直接つなぐときに使う。Linux で host ネットワークを使うなら不要。
+#
+# 有効にするには .env に次を書く(区切りは Windows が ";"、Linux / macOS は ":")。
+#   COMPOSE_FILE=compose.yaml;compose.network.yaml
+#   SHARED_NETWORK=lan-dns_default   # つなぐ先のネットワーク(先に作られている必要あり)
+#   SHARED_NETWORK_ALIAS=ca.lan      # そのネットワーク上での caserver の名前。CA_HOSTNAMES に入れること
+#
+# http-01 の検証先(例 novelai.lan)は、相手側のコンテナにネットワーク別名を付けて解決させる。
+# このとき ACME_DNS_SERVER は空にする(Docker の内蔵 DNS で別名を引くため)。
+services:
+  caserver:
+    networks:
+      default: {}
+      shared:
+        aliases:
+          - ${SHARED_NETWORK_ALIAS:?SHARED_NETWORK_ALIAS を設定してください(例 ca.lan)}
+
+networks:
+  shared:
+    name: ${SHARED_NETWORK:?SHARED_NETWORK を設定してください(例 lan-dns_default)}
+    external: true

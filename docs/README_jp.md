@@ -79,6 +79,8 @@ Windows ファイアウォールで 8080 / 8443 の受信が許可されてい�
 
 `http-01` は CA サーバーから `http://<ホスト名>/.well-known/acme-challenge/...`(ポート 80)へ接続して検証します。対象ホスト名が CA サーバー(コンテナ)から名前解決できる必要があります。家庭内 DNS がない場合は `compose.yaml` の `extra_hosts` か `dns` を使ってください。
 
+**Docker Desktop の場合:** コンテナからホスト自身の LAN IP には、どのポートにも届きません。ACME クライアント(Caddy のコンテナなど)が同じ PC にあるときは、[`compose.network.yaml`](../compose.network.yaml) で同じ Docker ネットワークにつなぎます。`.env` に `COMPOSE_FILE=compose.yaml;compose.network.yaml`、`SHARED_NETWORK`(相手のネットワーク名)、`SHARED_NETWORK_ALIAS`(`CA_HOSTNAMES` に入れた名前、例 `ca.lan`)を書きます。相手のコンテナには `http-01` で使う名前(例 `novelai.lan`)をネットワーク別名として付け、Docker の DNS が答えるように `ACME_DNS_SERVER` は空にしておきます。
+
 **Caddy**
 
 ```caddyfile
@@ -132,6 +134,7 @@ acme.sh --issue --standalone -d nas.home.arpa \
 | `ACME_CERT_DAYS` | `90` | ACME 証明書の有効日数(最大 825) |
 | `ACME_ALLOWED_CIDRS` | プライベート全体 | ACME を受け付ける送信元。`*` で無制限 |
 | `ACME_DNS_SERVER` | (コンテナ既定) | 検証時に使う DNS(例 `192.168.1.1:53`) |
+| `SHARED_NETWORK` / `SHARED_NETWORK_ALIAS` | (なし) | `compose.network.yaml` を使うとき:参加する Docker ネットワークと、そこでの名前 |
 
 > Docker Desktop (Windows) ではコンテナから見た送信元が NAT のアドレス (172.x) になるため、`ACME_ALLOWED_CIDRS` で LAN 内の端末を細かく絞ることはできません。
 
